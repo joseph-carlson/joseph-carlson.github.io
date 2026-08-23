@@ -8,4 +8,4 @@ tags:
   - homelab
 ---
 
-Soon, I will configure Wazuh and an ELK Stack to serve as a SIEM for my local network.
+This page is hidden... you shouldn't be here.

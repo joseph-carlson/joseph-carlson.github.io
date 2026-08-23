@@ -23,12 +23,12 @@
         <h3>~</h3><h3 class="breadcrumbPages">&nbsp;/&nbsp;<a href="/">Root</a></h3><h3 class="breadcrumbPages">&nbsp;/&nbsp;<a href="/projects/">Projects</a></h3><h3 class="breadcrumbPages">&nbsp;/&nbsp;<a href="/projects/homelab/">Home Lab</a></h3><h3 class="breadcrumbPages">&nbsp;/&nbsp;<a href="/projects/homelab/media-server/">Media Server</a></h3></div>
     <hr>
 </div><div id="postBanner"><br>
-    Page content loading...&nbsp;<a href="/tags/all/">#all&nbsp;</a><a href="/tags/homelab/">#homelab&nbsp;</a><p>Streaming platforms cost too much. Why pay Netflix when I can spend hundreds of dollars on hardware, hours of my time acquiring and ripping physical media, self-host a streaming service, then access that server over my WireGuard VPN? Ever since swapping out my laptop with a proper workstation in my home lab, I&rsquo;ve decided to deploy a Jellyfin media server. This article is a little more hands off because I didn&rsquo;t take screenshots throughout the process, and quite frankly I can&rsquo;t be bothered to run through this setup again for those screenshots.</p>
-<ol>
-<li>Create Windows VM</li>
-</ol>
-<p>If you&rsquo;re on Windows, I advise creating a windows ISO which automatically bypasses the Windows 11 hardware requirements with Rufus. Otherwise, you can edit the registry and make the following changes prior immediately you boot to the USB installer.</p>
+    Page content loading...&nbsp;<a href="/tags/all/">#all&nbsp;</a><a href="/tags/homelab/">#homelab&nbsp;</a><p>Streaming platforms leave a lot to be desired in the year 2026. Why pay Netflix when I can spend hundreds of dollars on hardware, hours of my time acquiring and ripping physical media, self-host a streaming service, then access that service over my VPN? This article is a little more hands off because I didn&rsquo;t take screenshots throughout the process, and quite frankly I can&rsquo;t be bothered to run through this setup again for those screenshots. Whether it&rsquo;s creating a VM, installing docker compose, or following the setup wizards for your media servers of choice, those are the easy parts. Rather than bore you with those details, I&rsquo;ll outline my design implentation for this setup along with some tips and tricks along the way.</p>
+<h2 id="1-create-windows-vm-and-install-apps">1. Create Windows VM and Install Apps</h2>
+<p>If you&rsquo;re on Windows, I advise creating a Windows ISO which automatically bypasses the Windows 11 hardware requirements with Rufus. Otherwise, you can edit the registry and make the required changes for your system immediately after you boot to the installer.</p>
 <ul>
+<li>Shift+F10</li>
+<li>CMD &gt; Regedit</li>
 <li>Navigate to HKEY_LOCAL_MACHINE\SYSTEM\Setup</li>
 <li>Right Click &gt; New Key &gt; Name the key LabConfig</li>
 <li>Within LabConfig &gt; Create the following DWORD (32 bit) values and set to 1
@@ -36,19 +36,24 @@
 <li>BypassTPMCheck</li>
 <li>BypassSecureBootCheck</li>
 <li>BypassCPUCheck</li>
-<li>Optional Keys depending on hardware
-<ul>
 <li>BypassRAMCheck</li>
 <li>BypassCPUCheck</li>
 </ul>
 </li>
 </ul>
-</li>
+<p>Now you may wonder, why install Windows? Linux is much more lightweight and stable. Well, some apps just aren&rsquo;t available for Linux, and sometimes those apps are the golden standard I want to stick by. Rest assured, the Windows VM will only be on while actively ripping media or editing the metadata.</p>
+<ul>
+<li><a href="https://www.exactaudiocopy.de/download/">Exact Audio Copy</a>: Secure Mode Enabled with AccurateRip ensures bit-perfect copies of CD tracks. I personally rip to FLAC (free lossless audio codec) for archival quality.</li>
+<li><a href="https://www.mp3tag.de/en/download.html">Mp3tag</a>: Editing metadata of ripped music.
+<ul>
+<li><a href="https://bendodson.com/projects/itunes-artwork-finder/">Ben Dodson iTunes Artwork Finder</a>: Great resource for quickly finding album cover art.</li>
 </ul>
-<ol start="2">
-<li>Configure Storage</li>
-</ol>
-<p>You can do several things for this. The easiest method is to pass through a USB SSD or HDD to the Windows VM. Alternatively, you can create a ZFS pool or configure the RAID array in the BIOS. What I chose to do was use mdadm to create a software RAID5 array which I can partition and format as NTFS. I then passed this through to my virtual machine.</p>
+</li>
+<li><a href="https://www.makemkv.com/download/">MakeMKV</a>: The only app I&rsquo;m aware of that can rip BluRay discs bypassing the AACS encryption.</li>
+<li><a href="https://handbrake.fr/downloads.php">Handbrake</a>: While it&rsquo;s available on Linux, I have it installed here so I can transcode the MKV files to MP4.</li>
+</ul>
+<h2 id="2-configure-storage--disc-drives">2. Configure Storage &amp; Disc Drives</h2>
+<p>Next you realize, this VM must have access to both a disc drive and media folders. Passing through the disc drive as a USB device is the easiest method in my experience, as things get more complicated when you try to pass through a SATA controller to VMs, especially when the SATA controller also manages storage. Assuming the disc drive is passed through via USB and there are SATA connections avaialble on your server for storage, you can create a ZFS pool or configure the RAID array in the BIOS. Alternatively, you could use mdadm to create a software RAID5 array which can be partitioned and formatted as NTFS then passed through to the VM. Ultimately, there are many ways to accomplish this and there&rsquo;s not necessarily a right or wrong way (as long as it works).</p>
 <div style="padding: 0% 2%;"> 
   
   <div class="code-block"
@@ -120,22 +125,967 @@
   </style>
 
 </div> 
-<ol start="3">
-<li>Rip Media with Exact Audio Copy or MakeMKV</li>
-</ol>
-<p>The three software tools that I utilized while ripping CDs, DVDs and Blu-rays I purchased are Exact Audio Copy, MakeMKV, and Handbrake. After installing, configuring Exact Audio Copy (EAC) with AccurateRip and MusicBrainz makes quick work of creating a digital archive of media. Blu-rays are a bit more tricky due to the more advanced AACS encryption on the discs. MakeMKV can utilize LibreDrive with certain drives to read the raw data and from the discs and save to MKV files. Once ripped, its as simple as transcoding to MP4 with Handbrake for efficient storage and playback on the media server.</p>
+<p>Remeber, if you opt for RAID, redundancy is not a backup. Best practice is to follow the 3-2-1 rule. 3 copies of your data across two different mediums with one offsite copy. This will help ensure data is not lost in the event of a drive failure or environmental disaster.</p>
+<p>Now because my media server is on my laptop, I&rsquo;ll be passing through an old 1 TB SSD as a USB device to the VM. This is simple to do through the Proxmox UI within the Hardware tab of the VM. In Windows, ensure the drive is assigned a letter and that&rsquo;s all there is to it. In linux, it&rsquo;s best practice to find the UUID of the device and add it to the /etc/fstab file to ensure it&rsquo;s mounted to the correct place when the docker containers start.</p>
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >BASH
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># create the mount point</span>
+</span></span><span style="display:flex;"><span>mkdir -p /mnt/media
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># find the UUID of your drive</span>
+</span></span><span style="display:flex;"><span>lsblk
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># edit the /etc/fstab to mount the drive on start</span>
+</span></span><span style="display:flex;"><span>nano /etc/fstab
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >TEXT
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span># add the line below to the bottom of the fstab file
+</span></span><span style="display:flex;"><span>UUID=YOUR_UUID /mnt/media exfat defaults,uid=1000,gid=1000,nofail 0 2
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<p>Lastly, reboot your VM and ensure the drive has been mounted at the correct place</p>
+<p>Note: DO NOT pass through the same USB data drive to more than one VM. This risks corrupting data because both operating systems have their own cache and make their own assumptions about disk state. If more than one VM requires access, one VM should serve a network share to the other.</p>
+<h3 id="2-b-configure-network-share-with-samba">2. b. Configure Network Share with Samba</h3>
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >BASH
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># install samba</span>
+</span></span><span style="display:flex;"><span>apt install samba
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># edit the configuration file</span>
+</span></span><span style="display:flex;"><span>nano /etc/samba/smb.conf
+</span></span><span style="display:flex;"><span>
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >CONF
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><pre tabindex="0"><code class="language-conf" data-lang="conf">
+# add to end of configuration of /etc/samba/smb.conf
+[Media]
+  path = /mnt/media
+  browseable = yes
+  read only = no
+  guest ok = no
+  valid users = username
+  force user = username
+</code></pre>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >BASH
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># add the user and configure password</span>
+</span></span><span style="display:flex;"><span>smbpasswd -a username
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># enable user access</span>
+</span></span><span style="display:flex;"><span>smbpasswd -e username
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># restart the samba service</span>
+</span></span><span style="display:flex;"><span>systemctl restart smbd
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># configure samba to start at system boot</span>
+</span></span><span style="display:flex;"><span>systemctl enable smbd
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >CMD
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cmd" data-lang="cmd"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span># map network share from Windows VM
+</span></span><span style="display:flex;"><span>net use Z: \\192.168.42.11\Media password /User:username /persistent:yes
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<h2 id="3-install-and-configure-media-servers">3. Install and Configure Media Server(s)</h2>
+<p>While I can host the media server on Windows, and I did that extact for months, I eventually migrated to docker containers hosted in a Debian VM.</p>
+<p>Before installing Jellyfin or Navidrome, we need to install Docker Compose. Follow the setup instructions from the Docker official website because they may change by the time your&rsquo;re reading this.</p>
+<p><a href="https://docs.docker.com/compose/install/linux/">Docker Compose Linux Install Page</a></p>
+<p>Once installed, I have opted for the below file structure to organize the containers</p>
 <ul>
-<li><a href="https://www.exactaudiocopy.de/download/">Exact Audio Copy</a></li>
-<li><a href="https://www.makemkv.com/download/">MakeMKV</a></li>
-<li><a href="https://handbrake.fr/downloads.php">Handbrake</a></li>
+<li>Below will be the location of the docker compose files
+<ul>
+<li>\home\joseph\docker-compose\jellyfin\docker-compose.yml</li>
+<li>\home\joseph\docker-compose\navidrome\docker-compose.yml</li>
 </ul>
-<ol start="4">
-<li>Host Jellyfin Server and point to Storage with Media</li>
-</ol>
-<p>This is the easy part. I&rsquo;ll double back and add instructions for the install if I have to set up my media server from scratch, but until then, there are dozens of other resources to set this</p>
+</li>
+<li>Below will be the location where each container will store it&rsquo;s data
+<ul>
+<li>\home\joseph\data\jellyfin</li>
+<li>\home\joseph\data\navidrome</li>
+</ul>
+</li>
+</ul>
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >YML
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yml" data-lang="yml"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">services</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">jellyfin</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">image</span>: <span style="color:#ae81ff">jellyfin/jellyfin</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">container_name</span>: <span style="color:#ae81ff">jellyfin</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Optional - specify the uid and gid you would like Jellyfin to use instead of root</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">user</span>: <span style="color:#ae81ff">1000</span>:<span style="color:#ae81ff">1000</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">ports</span>:
+</span></span><span style="display:flex;"><span>      - <span style="color:#ae81ff">8096</span>:<span style="color:#ae81ff">8096</span><span style="color:#ae81ff">/tcp</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#ae81ff">7359</span>:<span style="color:#ae81ff">7359</span><span style="color:#ae81ff">/udp</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">volumes</span>:
+</span></span><span style="display:flex;"><span>      - <span style="color:#ae81ff">/home/joseph/data/jellyfin/config:/config</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#ae81ff">/home/joseph/data/jellyfin/cache:/cache</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#f92672">type</span>: <span style="color:#ae81ff">bind</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">source</span>: <span style="color:#ae81ff">/mnt/media/Movies</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">target</span>: <span style="color:#ae81ff">/media/Movies</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">read_only</span>: <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#f92672">type</span>: <span style="color:#ae81ff">bind</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">source</span>: <span style="color:#ae81ff">/mnt/media/Shows</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">target</span>: <span style="color:#ae81ff">/media/Shows</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">read_only</span>: <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#f92672">type</span>: <span style="color:#ae81ff">bind</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">source</span>: <span style="color:#ae81ff">/mnt/media/Music</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">target</span>: <span style="color:#ae81ff">/media/Music</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">read_only</span>: <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#75715e"># Optional - extra fonts to be used during transcoding with subtitle burn-in</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#f92672">type</span>: <span style="color:#ae81ff">bind</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">source</span>: <span style="color:#ae81ff">/path/to/fonts</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">target</span>: <span style="color:#ae81ff">/usr/local/share/fonts/custom</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">read_only</span>: <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">restart</span>: <span style="color:#e6db74">&#39;unless-stopped&#39;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Optional - alternative address used for autodiscovery</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">#environment:</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#75715e">#- JELLYFIN_PublishedServerUrl=http://example.com</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Optional - may be necessary for docker healthcheck to pass if running in host network mode</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">extra_hosts</span>:
+</span></span><span style="display:flex;"><span>      - <span style="color:#e6db74">&#39;host.docker.internal:host-gateway&#39;</span>
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >YML
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yml" data-lang="yml"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">services</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">navidrome</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">image</span>: <span style="color:#ae81ff">deluan/navidrome:latest</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">user</span>: <span style="color:#ae81ff">1000</span>:<span style="color:#ae81ff">1000</span> <span style="color:#75715e"># must own the data folder and be able to read music folder(s). See Permissions below</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">ports</span>:
+</span></span><span style="display:flex;"><span>      - <span style="color:#e6db74">&#34;4533:4533&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">restart</span>: <span style="color:#ae81ff">unless-stopped</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">#environment:</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#75715e"># Optional: put your config options customization here. Examples:</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#75715e"># ND_LOGLEVEL: debug</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">volumes</span>:
+</span></span><span style="display:flex;"><span>      - <span style="color:#e6db74">&#34;/home/joseph/data/navidrome:/data&#34;</span>
+</span></span><span style="display:flex;"><span>      - <span style="color:#e6db74">&#34;/mnt/media/Music:/music:ro&#34;</span>
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >BASH
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># navigate to the directory container the docker compose file</span>
+</span></span><span style="display:flex;"><span>cd /home/joseph/docker-compose/jellyfin
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># start the docker container</span>
+</span></span><span style="display:flex;"><span>docker compose up -d
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># stop the container if needed</span>
+</span></span><span style="display:flex;"><span>docker compose down
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<p>Once the containers have started, navigate to their respective web addresses and follow the setup processes.</p>
+<p>Jellyfin &gt; http://192.168.42.11:8096</p>
+<p>Navidrome &gt; http://192.168.42.11:4533</p>
+<p>Once complete, they can be accessed through the browser or through your streaming client of choice. I have found the Jellyfin app on iOS for movies and shows, and the Arpeggi app on iOS for music to be the best mobile experiences. If you&rsquo;re on Android, I have heard nothing but good things about Symfonium for music. While I&rsquo;m chosing not to run Plex because it doesn&rsquo;t allow for local-only logon, Plex can be run side-by-side with Jellyfin and or Navidrome serving the exact same libraries.</p>
+<h2 id="4-bonus-configure-reverse-proxy-for-easy-access">4. Bonus: Configure Reverse Proxy for Easy Access</h2>
+<p>First thing first, to make this work, I need to add DNS rewrites to my AdGuard-Home server.</p>
+<p>jellyfin.home.arpa &gt; 192.168.42.5</p>
+<p>navidrome.home.arpa &gt; 192.168.42.5</p>
+<p>This will redirect those two DNS lookups to the soon-to-be static IP of the container hosting Nginx.</p>
+<p>Next, that container has to exist. So create an alpine linux container in Proxmox then follow the below commands to install and configure nginx.</p>
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >BASH
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># install nginx</span>
+</span></span><span style="display:flex;"><span>apk add nginx
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># set to auto-start</span>
+</span></span><span style="display:flex;"><span>rc-update add nginx default
+</span></span><span style="display:flex;"><span>rc-service nginx start
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># create the configuration for jellyfin and navidrome</span>
+</span></span><span style="display:flex;"><span>nano /etc/nginx/http.d/jellyfin.conf
+</span></span><span style="display:flex;"><span>nano /etc/nginx/http.d/navidrome.conf
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >CONF
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><pre tabindex="0"><code class="language-conf" data-lang="conf">
+# configuration file for Jellyfin service redirection
+
+server {
+    listen 80;
+    server_name jellyfin.home.arpa;
+
+    location / {
+        proxy_pass http://192.168.42.11:8096;
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection &#34;upgrade&#34;;
+
+    }
+}
+</code></pre>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >CONF
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><pre tabindex="0"><code class="language-conf" data-lang="conf">
+# configuration file for Navidrome service redirection
+
+server {
+    listen 80;
+    server_name navidrome.home.arpa;
+
+    location / {
+        proxy_pass http://192.168.42.11:4533;
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection &#34;upgrade&#34;;
+
+    }
+}
+</code></pre>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >BASH
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># restart nginx for new configurations to take effect</span>
+</span></span><span style="display:flex;"><span>rc-service nginx reload
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<p>To test this service, we can perform a name resolution lookup.</p>
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >CMD
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cmd" data-lang="cmd"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>nslookup jellyfin.home.arpa
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<p>This name lookup should return a result something like this.</p>
+<div style="padding: 0% 2%;"> 
+  
+  <div class="code-block"
+    style="border:1px solid grey; 
+              border-radius:1rem; 
+              overflow: hidden; "> 
+              
+
+    <div style="display:flex; 
+                justify-content:space-between; 
+                align-items:center; 
+                background:#a8a8a8; 
+                padding:0.5rem 1rem; 
+                font-size:0.9em;">
+                
+      
+      <span style="color:rgb(0, 0, 0); 
+                      background-color: rgb(229, 229, 229);
+                      padding: 0.25rem 0.5rem;
+                      border-radius: 0.25rem;
+                      font-weight: bold;"
+                      >TXT
+      </span>
+      <button onclick="(function(btn){
+                const code = btn.closest('.code-block').querySelector('pre code');
+                // selects the closest element that has class code-block
+                // then search for code element that is a descendent of a pre element
+                navigator.clipboard.writeText(code.textContent).then(function(){
+                  btn.textContent = 'Copied!';
+                  setTimeout(function(){ btn.textContent = 'Copy'; }, 2000);
+                }); // copies the text to clipboard and temporarily changes Copy to Copies!
+              })(this)"
+        >Copy</button> 
+
+    </div> 
+
+    
+    <div class="code-body"
+          style="overflow-x: auto; 
+                  padding: 0rem 0.5rem; 
+                  background-color: rgb(0, 50, 50);"><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-txt" data-lang="txt"><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>Server:  adguard-home.home.arpa
+</span></span><span style="display:flex;"><span>Address:  192.168.42.4
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>Non-authoritative answer:
+</span></span><span style="display:flex;"><span>Name:    jellyfin.home.arpa
+</span></span><span style="display:flex;"><span>Address:  192.168.42.5
+</span></span></code></pre></div>
+    </div> 
+
+  </div> 
+
+  <style>  
+    .code-body * { background-color: rgb(0, 50, 50); }
+  </style>
+
+</div> 
+<p>Traffic Flow:</p>
+<ul>
+<li>Client queries primary DNS (AdGuard Home)</li>
+<li>AdGuard Home forwards traffic requesting jellyfin.home.arpa and navidrome.home.arpa to Nginx reverse proxy</li>
+<li>Nginx receives those requests and redirects to their respective IPs and ports</li>
+</ul>
 <br><br><hr>
 <div id="footer">
-    <p>@2025&nbsp;&nbsp;</p>
+    <p>@2026&nbsp;&nbsp;</p>
     
     <p><a href="mailto:jwcarlson.tech@gmail.com">jwcarlson.tech@gmail.com</a>&nbsp;</p>
     
