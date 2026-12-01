@@ -1,7 +1,7 @@
 ---
 date: 2025-09-08
 draft: false
-title: 'Proxmox VE'
+title: 'Proxmox Virtual Environment'
 hidden: false
 tags: 
   - all
@@ -22,8 +22,8 @@ Hosted on my Framework 13 Laptop.
   - Select the management interface
   - FQDN: pve.localdomain
     - Later changed to pve.home.arpa
-  - IP Address (CIDR): 192.168.1.3 /24
-    - I may change it to a non-standard IP range in the future to avoid conflicts with my VPN.
+  - IP Address (CIDR): 192.168.1.3/24
+    - Later changed to 192.168.42.3/24 
 
 ** DHCP Range 192.168.1.10 - 192.168.1.245 **
 

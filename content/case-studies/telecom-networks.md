@@ -1,7 +1,8 @@
 ---
-date: 2025-07-04
+date: 
 draft: true
-title: Salt Typhoon - Telecom Networks
+title: 'Salt Typhoon - Telecom Networks'
+hidden: true
 tags:
   - all
   - security
@@ -31,11 +32,7 @@ Salt Typhoon exploited supply chain vulnerabilities in hardware, such as firewal
 - [ ] NJ CCIC Analysis
 
 
-
-
 - https://proton.me/blog/salt-typhoon-hack
 - https://www.cyber.nj.gov/threat-landscape/nation-state-threat-analysis-reports/china-linked-cyber-operations-targeting-us-critical-infrastructure/salt-typhoon
 
 ---
-
-If you're reading this, the publication will be coming soon.

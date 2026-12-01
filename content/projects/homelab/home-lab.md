@@ -1,7 +1,7 @@
 ---
 date: 2025-08-17
 draft: false
-title: About This Lab
+title: 'About This Lab'
 tags:
   - all
   - homelab
@@ -23,7 +23,7 @@ Along the way, there are a few points I would like to hit on my implementation.
 ----
 
 
-{{< img path="/projects/home-lab/network-diagram.png" caption="Network Diagram" alt="Network Diagram" >}}
+{{< img path="/projects/home-lab/network-diagram.png" caption="Original Network Diagram" alt="Original Network Diagram" >}}
 
 ---
 ### Roadmap:
@@ -34,8 +34,7 @@ Along the way, there are a few points I would like to hit on my implementation.
 - [X] [Nginx Reverse Proxy](../nginx-reverse-proxy)
 - [X] [Media Server](../media-server)
 - [ ] [Homepage](../homepage)
-- [ ] [Wazuh + ELK Stack SIEM](../siem-implementation)
-- [ ] SIEM AI Summaries with MLX-LM... maybe?
+- [ ] [SIEM Implementation](../siem-implementation)
 
 ---
 
@@ -46,19 +45,19 @@ Along the way, there are a few points I would like to hit on my implementation.
   - M3 Pro, 18 GB Unified Memory, 500 GB SSD
 - Topton Fanless Mini PC
   - Intel N100, 16 GB DDR5 RAM, 265 GB NVMe SSD
+- Framework 13 
+  - AMD Ryzen 5 7640U, 32 GB DDR5 RAM, 1TB NVMe SSD
 - Dell OptiPlex
   - Intel Core i7-8700K, 32 GB DDR4 RAM, 512 GB NVMe SSD, 3x512 GB SATA SSDs
 - NETGEAR Switch (Amazon Sale)
 - ASUS Router (Goodwill Purchase)
 
-- Framework 13 Laptop
-  - AMD Ryzen 5 7640U, 32 GB DDR5 RAM, 1TB NVMe SSD
 
 ---
 
 ## AI...
 
-I decided to splurge and go for the paid tier of OpenAI's ChatGPT. 
+I decided to splurge and go for the paid tier of OpenAI's ChatGPT (for a short time).
 
 TLDR - it was worth it.
 

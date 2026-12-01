@@ -1,13 +1,13 @@
 ---
 date: 2025-09-20
 draft: false
-title: 'Fixing MacOS'
+title: 'Fixing MacOS (A Few Cool Apps)'
 tags: 
   - all
   - open-source
 ---
 
-Over the years, I have shifted between Windows, Linux, and MacOS for my daily use operating system. Originally, it was Windows 10, then MacOS, then Ubuntu, then Windows 11, then Fedora, and lastly, MacOS. 
+Over the years, I have shifted between Windows, Linux, and MacOS for my daily use operating system. Originally, it was Windows 10, then MacOS, then Ubuntu, then Windows 11, then Fedora, and most recently, MacOS. 
 
 The honest reason why I switched to Mac? I spent so much fixing Windows at Technician X, I couldn't bear the idea of coming home to the same thing.
 

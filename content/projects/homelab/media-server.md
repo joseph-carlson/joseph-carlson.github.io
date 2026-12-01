@@ -1,7 +1,7 @@
 ---
 date: 2026-08-23
 draft: false
-title: 'Media Server'
+title: 'Media Server (Jellyfin, Navidrome, & DNS Rewrites)'
 hidden: false
 tags: 
   - all

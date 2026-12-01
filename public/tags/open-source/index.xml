@@ -14,18 +14,18 @@
 		
 			<atom:link href="http://localhost:1313/tags/open-source/index.xml" rel="self" type="application/rss+xml" />
 			<item>
-				<title>Fixing MacOS</title>
+				<title>Fixing MacOS (A Few Cool Apps)</title>
 				<link>http://localhost:1313/interesting-stuff/fixing-macos/</link>
 				<pubDate>Sat, 20 Sep 2025 00:00:00 +0000</pubDate>
 				<guid>http://localhost:1313/interesting-stuff/fixing-macos/</guid>
-				<description>&lt;p&gt;Over the years, I have shifted between Windows, Linux, and MacOS for my daily use operating system. Originally, it was Windows 10, then MacOS, then Ubuntu, then Windows 11, then Fedora, and lastly, MacOS.&lt;/p&gt;&#xA;&lt;p&gt;The honest reason why I switched to Mac? I spent so much fixing Windows at Technician X, I couldn&amp;rsquo;t bear the idea of coming home to the same thing.&lt;/p&gt;&#xA;&lt;p&gt;Don&amp;rsquo;t get me wrong. Windows is great in enterprise environments. Compatibility is king. But I have found that MacOS is a far more pleasant operating system to use after some essential utilities.&lt;/p&gt;</description>
+				<description>&lt;p&gt;Over the years, I have shifted between Windows, Linux, and MacOS for my daily use operating system. Originally, it was Windows 10, then MacOS, then Ubuntu, then Windows 11, then Fedora, and most recently, MacOS.&lt;/p&gt;&#xA;&lt;p&gt;The honest reason why I switched to Mac? I spent so much fixing Windows at Technician X, I couldn&amp;rsquo;t bear the idea of coming home to the same thing.&lt;/p&gt;&#xA;&lt;p&gt;Don&amp;rsquo;t get me wrong. Windows is great in enterprise environments. Compatibility is king. But I have found that MacOS is a far more pleasant operating system to use after some essential utilities.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>XZ Utils: Open-Source Exploitation</title>
 				<link>http://localhost:1313/case-studies/xz-utils/</link>
 				<pubDate>Mon, 11 Aug 2025 00:00:00 +0000</pubDate>
 				<guid>http://localhost:1313/case-studies/xz-utils/</guid>
-				<description>&lt;h2 id=&#34;xz-utils---a-wake-up-call-for-open-source-software&#34;&gt;XZ Utils - a wake-up call for open-source software&lt;/h2&gt;&#xA;&lt;a href=&#34;https://www.cve.org/CVERecord?id=CVE-2024-3094&#34; target=&#34;_blank&#34; rel=&#34;noopener noreferrer&#34;&gt;&#xA;  CVE-2024-3094&#xA;&lt;/a&gt;&#xA;&lt;p&gt;Free and open-source software is great. People assume it is secure- after all, it has the eyes of the world on it. Like most things, the reality is much more nuanced than it appears. Much of the responsibility of this open-source code lies on individual maintainers, who are oftentimes unpaid volunteers working in isolation without institutional support. These conditions could have set the stage for open-source&amp;rsquo;s worst-case scenario, if it weren&amp;rsquo;t for a single engineer who discovered the backdoor by chance.&lt;/p&gt;</description>
+				<description>&lt;h2 id=&#34;xz-utils---a-wake-up-call-for-open-source-software&#34;&gt;XZ Utils - a wake-up call for open-source software&lt;/h2&gt;&#xA;&lt;a href=&#34;https://www.cve.org/CVERecord?id=CVE-2024-3094&#34; target=&#34;_blank&#34; rel=&#34;noopener noreferrer&#34;&gt;&#xA;  CVE-2024-3094&#xA;&lt;/a&gt;&#xA;&lt;p&gt;Free and open-source software is great. People assume it is secure; after all, it has the eyes of the world on it. As with most things, the reality is much more nuanced than it appears. Much of the responsibility for open-source code lies with individual maintainers, who are often unpaid volunteers working in isolation without institutional support. These conditions could have set the stage for open source&amp;rsquo;s worst-case scenario, had it not been for a single engineer who discovered a backdoor by chance.&lt;/p&gt;</description>
 			</item>
 	</channel>
 </rss>

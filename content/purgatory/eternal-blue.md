@@ -1,8 +1,9 @@
 ---
-date: 2025-07-02
+date: ''
 draft: true
-title: Shadow Brokers, EternalBlue, Wannacry
-tags:
+title: 'Shadow Brokers, EternalBlue, Wannacry'
+hidden: true
+tags: 
   - all
   - malware
   - nsa

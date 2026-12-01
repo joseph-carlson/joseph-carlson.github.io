@@ -1,7 +1,7 @@
 ---
 date: 2025-08-18
 draft: false
-title: 'OPNsense'
+title: 'OPNsense (Free and Open-Source Router)'
 hidden: false
 tags: 
   - all
@@ -28,7 +28,7 @@ FQDN: opnsense.localdomain
 
 IP: 192.168.1.1/24
 
-*Will later be changed to a non-standard IP range to avoid conflicts while connected with VPN* 
+*Later changed to 192.168.42.1/24 to avoid IP conflicts with VPN access.* 
 
 0. Create OPNsense USB installer using Rufus
 1. Connect eth0 to my modem

@@ -1,7 +1,7 @@
 ---
 date: 2025-09-01
 draft: false
-title: 'Wireguard VPN'
+title: 'WireGuard VPN'
 hidden: false
 tags: 
   - all

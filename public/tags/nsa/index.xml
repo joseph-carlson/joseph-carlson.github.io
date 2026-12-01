@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Nsa on Joseph Carlson</title>
+		<link>http://localhost:1313/tags/nsa/</link>
+		<description>Recent content in Nsa on Joseph Carlson</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<atom:link href="http://localhost:1313/tags/nsa/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Shadow Brokers, EternalBlue, Wannacry</title>
+				<link>http://localhost:1313/case-studies/eternal-blue/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/case-studies/eternal-blue/</guid>
+				<description>&lt;h2 id=&#34;wannacry---how-deep-it-goes&#34;&gt;Wannacry - How Deep It Goes&lt;/h2&gt;&#xA;&lt;h3 id=&#34;introduction&#34;&gt;Introduction&lt;/h3&gt;&#xA;&lt;p&gt;Wannacry&lt;/p&gt;&#xA;&lt;p&gt;Eternalblue&lt;/p&gt;&#xA;&lt;p&gt;Shadow Brokers&lt;/p&gt;&#xA;&lt;h3 id=&#34;timeline&#34;&gt;Timeline&lt;/h3&gt;&#xA;&lt;h3 id=&#34;high-level-root-cause-analysis&#34;&gt;High Level Root Cause Analysis&lt;/h3&gt;&#xA;&lt;p&gt;Patch Patch Patch&lt;/p&gt;&#xA;&lt;p&gt;Nation State Capabilities&lt;/p&gt;&#xA;&lt;h3 id=&#34;moving-forward&#34;&gt;Moving Forward&lt;/h3&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Patch systems early and often.&lt;/li&gt;&#xA;&lt;li&gt;Implement least privilege&lt;/li&gt;&#xA;&lt;li&gt;Backup and recovery strategy&lt;/li&gt;&#xA;&lt;li&gt;Responsible vulnerability disclosure&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;hr&gt;&#xA;&lt;h3 id=&#34;resources&#34;&gt;Resources&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;&#xA;&lt;p&gt;If you&amp;rsquo;re reading this, the publication will be coming soon.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
