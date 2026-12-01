@@ -2,7 +2,6 @@
 date: 2025-09-01
 draft: false
 title: 'WireGuard VPN'
-hidden: false
 tags: 
   - all
   - homelab

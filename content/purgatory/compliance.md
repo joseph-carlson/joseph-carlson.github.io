@@ -1,5 +1,5 @@
 ---
-date: 
+date: ''
 draft: true
 title: 'NIST Compliance (The Nuts and Bolts)'
 hidden: true

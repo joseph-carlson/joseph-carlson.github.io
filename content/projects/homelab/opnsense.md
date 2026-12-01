@@ -2,7 +2,6 @@
 date: 2025-08-18
 draft: false
 title: 'OPNsense (Free and Open-Source Router)'
-hidden: false
 tags: 
   - all
   - homelab

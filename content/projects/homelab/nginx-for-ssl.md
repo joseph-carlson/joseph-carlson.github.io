@@ -1,8 +1,7 @@
 ---
-date: '2025-09-29'
+date: 2025-09-29
 draft: false
 title: 'Nginx for SSL (with DuckDNS)'
-hidden: false
 tags: 
   - all
   - homelab

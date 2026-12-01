@@ -1,5 +1,5 @@
 ---
-date: 
+date: ''
 draft: true
 title: 'Salt Typhoon - Telecom Networks'
 hidden: true

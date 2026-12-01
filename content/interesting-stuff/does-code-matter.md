@@ -1,5 +1,5 @@
 ---
-date: 
+date: ''
 draft: true
 title: 'Does Code Matter? And Decisions Companies Must Make'
 hidden: true

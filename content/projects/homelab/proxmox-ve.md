@@ -2,7 +2,6 @@
 date: 2025-09-08
 draft: false
 title: 'Proxmox Virtual Environment'
-hidden: false
 tags: 
   - all
   - homelab

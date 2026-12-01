@@ -27,5 +27,12 @@
 				<guid>http://localhost:1313/projects/this-website/</guid>
 				<description>&lt;br&gt;&#xA;&lt;br&gt;&#xA;&lt;p&gt;This website is a central repository for case studies, project documentation, and anything else I find interesting enough to share. No, it won&amp;rsquo;t be perfect, but it&amp;rsquo;s a start.&lt;/p&gt;&#xA;&lt;hr&gt;&#xA;&lt;h2 id=&#34;why-i-chose-hugo&#34;&gt;Why I Chose Hugo&lt;/h2&gt;&#xA;&lt;p&gt;Flexible. Fast. Simple. Cheap.&lt;/p&gt;&#xA;&lt;p&gt;Hugo is a free and open-source static site generator developed in Go, which can be used to host websites on GitHub Pages for free. All the content for the site is developed and stored in Markdown files. I can create shortcuts to add media and embed HTML wherever I see fit. Let&amp;rsquo;s just say, this suits my needs far better than another platform which starts with Word and ends with Press.&lt;/p&gt;</description>
 			</item>
+			<item>
+				<title></title>
+				<link>http://localhost:1313/projects/mcp-implementation/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/projects/mcp-implementation/</guid>
+				<description>&lt;p&gt;date: &amp;quot;&amp;quot;&#xA;draft: true&#xA;title: &amp;lsquo;MCP Implementation&amp;rsquo;&#xA;hidden: true&#xA;tags:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;all&lt;/li&gt;&#xA;&lt;li&gt;ai&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;hr&gt;</description>
+			</item>
 	</channel>
 </rss>
